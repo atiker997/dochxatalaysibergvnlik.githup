@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>ATALAY — DOCHX SİBER GÜVENLİK SAVAŞÇILARI</title>
+
+<style>
+*{margin:0;padding:0;user-select:none}
+body{background:#000;font-family: 'JetBrains Mono', monospace;color:#00ffea;overflow:hidden}
+canvas{position:fixed;width:100vw;height:100vh;top:0;left:0;z-index:-1}
+
+/* ——— LOGIN BAR (SENİN İSTEDİĞİN GİBİ ÜSTTE MİNİ) ——— */
+#loginBar{
+  position:fixed;top:0;left:0;width:100%;
+  background:#000;border-bottom:2px solid #00ffee;
+  display:flex;justify-content:center;align-items:center;
+  gap:6px;padding:5px;z-index:99999
+}
+#loginBar input{
+  background:#000;border:1px solid #00ffee;border-radius:4px;
+  color:#00faff;font-size:12px;padding:4px 6px;width:95px
+}
+#loginBar button{
+  background:#00faff;color:#003d38;font-size:12px;border:none;
+  padding:4px 10px;border-radius:5px;font-weight:bold;cursor:pointer
+}
+
+/* ——— MENÜ ——— */
+nav{
+  display:none;
+  position:fixed;top:32px;left:0;width:100%;
+  background:#000;border-bottom:2px solid #00ffee;
+  display:flex;justify-content:center;gap:10px;padding:8px 0;z-index:9999
+}
+nav a{
+  color:#00ffee;border:1px solid #00ffee;border-radius:6px;
+  font-size:13px;font-weight:bold;padding:6px 10px;text-decoration:none;
+  transition:.25s
+}
+nav a:hover{background:#00ffee;color:#002621;box-shadow:0 0 15px #00fff2}
+
+/* ——— ANASAYFA (görseldeki gibi) ——— */
+#center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  text-align:center;width:90%
+}
+#atalay-name{
+  font-size:36px;font-weight:900;color:#00faff;text-shadow:0 0 25px #00faff;margin-bottom:12px
+}
+.subtext{
+  font-size:19px;font-weight:700;color:#69ffb0;text-shadow:0 0 10px #0f7;text-transform:none;margin-bottom:20px
+}
+h1{
+  font-size:46px;font-weight:900;letter-spacing:2px;
+  color:#00fff2;text-shadow:0 0 35px #00eaff;margin-bottom:15px
+}
+h2{
+  font-size:22px;color:#00ff9d;text-shadow:0 0 22px #00ff9d;font-weight:700;margin-bottom:33px
+}
+.list-box{
+  width:68%;margin:auto;border-radius:12px;padding:18px;
+  border:2px solid #00ffb3;background:rgba(0,0,0,.65);box-shadow:0 0 30px #00ffd5
+}
+.list-box p{
+  color:#7ef5ff;font-size:18px;font-weight:600;margin:6px 0;text-shadow:0 0 10px #00e1ff
+}
+
+/* ——— ALT PANEL SAYFALARI ——— */
+.page{
+  display:none;position:absolute;top:95px;width:100%;
+  height:calc(100vh - 95px);overflow:auto;text-align:center;color:#8afaff;
+  padding-top:18px
+}
+.page h1{text-shadow:0 0 18px #00fff0;margin-bottom:20px}
+
+/* TERMINAL */
+#terminal{
+  width:80%;max-width:900px;margin:auto;background:#020;border:2px solid #00ff90;
+  color:#00ffb0;padding:14px;height:320px;overflow-y:auto;text-align:left
+}
+#cmd{
+  width:75%;max-width:600px;background:#000;border:2px solid #00ff95;
+  color:#2effba;font-size:16px;padding:10px;margin-top:8px
+}
+
+/* LOG */
+#logBox{
+  width:80%;max-width:900px;height:350px;margin:auto;background:#001;
+  border:2px solid #00e8ff;color:#00ffee;padding:12px;overflow-y:auto;white-space:pre-wrap;text-align:left
+}
+
+/* HARİTA */
+#mapCanvas,#worldMap{background:#001;border:2px solid #00ffe5;border-radius:8px}
+
+/* IP */
+#ip{
+  width:60%;padding:10px;background:#000;border:2px solid #00ffaa;
+  color:#00ffea;font-size:17px;margin-bottom:12px
+}
+#scanOut,#aiBox{
+  width:80%;max-width:900px;height:320px;margin:auto;background:#010;border:2px solid #00ffaa;
+  color:#00ffea;padding:14px;overflow-y:auto;white-space:pre-wrap;text-align:left
+}
+#msgBox{
+  width:75%;height:140px;background:#000;border:2px solid #00ffee;color:#00fff0;padding:10px
+}
+
+/* Responsive */
+@media(max-width:768px){
+  h1{font-size:32px} h2{font-size:19px} .list-box{width:90%} #cmd,#ip{width:88%}
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<!-- ——— ÜST GİRİŞ BAR ——— -->
+<div id="loginBar">
+<input id="uName" placeholder="Kullanıcı">
+<input id="uPass" type="password" placeholder="Şifre">
+<button onclick="login()">Giriş</button>
+</div>
+
+<!-- MENÜ — giriş sonrası açılır -->
+<nav id="nav">
+<a onclick="openPage('home')">🏛 ANASAYFA</a>
+<a onclick="openPage('sim')">⚡ TERMİNAL</a>
+<a onclick="openPage('log')">📡 LOG MOTORU</a>
+<a onclick="openPage('map')">🛰 TEHDİT HARİTASI</a>
+<a onclick="openPage('global')">🌍 GLOBAL ATTACK</a>
+<a onclick="openPage('scan')">🕵 IP TARAMA</a>
+<a onclick="openPage('ai')">🧠 AI ANALİZ</a>
+<a onclick="openPage('contact')">📞 İLETİŞİM</a>
+</nav>
+
+<!-- ——— ANA EKRAN (Fotoğraftaki görünüm) ——— -->
+<div id="home" style="display:block">
+<div id="center">
+  <div id="atalay-name">ATALAY</div>
+  <div class="subtext">Tek adamlık değil — Tek Sistemlik Güç.</div>
+  <h1>DOCHX SİBER GÜVENLİK SAVAŞÇILARI</h1>
+  <h2>Çevrimiçi tehditleri avlayan, dijitali koruyan merkez.</h2>
+
+  <div class="list-box">
+    <p>• WhatsApp — Instagram — Facebook hesap kurtarma & güvenlik</p>
+    <p>• Sosyal medya çalınma önleme — giriş izleme — iki adımlı koruma</p>
+    <p>• Play Store uygulama geliştirme — yazılım üretimi ve satış</p>
+    <p>• Sızma testi — saldırı analizleri — firewall optimizasyonu</p>
+    <p>• Port tarama, log analiz, güvenlik açığı tespiti</p>
+    <p>• Saldırı araçları & siber savunma geliştirme çalışmaları</p>
+    <p>• Profesyonel koruma hizmetleri — VIP güvenlik paneli</p>
+  </div>
+</div>
+</div>
+
+<!-- ——— PANELLER ——— -->
+<div id="sim" class="page"><h1>⚡ Terminal</h1><div id="terminal"></div><input id="cmd"></div>
+<div id="log" class="page"><h1>📡 Log Motoru</h1><pre id="logBox"></pre></div>
+<div id="map" class="page"><h1>🛰 Yerel Ağ Haritası</h1><canvas id="mapCanvas" width="620" height="380"></canvas></div>
+<div id="global" class="page"><h1>🌍 Global Attack</h1><canvas id="worldMap" width="650" height="420"></canvas><pre id="globalLog"></pre></div>
+<div id="scan" class="page"><h1>🕵 IP TARAYICI</h1><input id="ip"><pre id="scanOut"></pre></div>
+<div id="ai" class="page"><h1>🧠 AI ANALİZ</h1><div id="aiBox"></div></div>
+<div id="contact" class="page"><h1>📞 DESTEK</h1><textarea id="msgBox"></textarea></div>
+
+<script>
+// LOGIN
+function login(){
+ let u=uName.value.toLowerCase(), p=uPass.value;
+ if(u=="atalay" && p=="dochx2025"){
+  loginBar.style.display="none";nav.style.display="flex";
+ }else alert("❌ Hatalı giriş");
+}
+
+// GENEL SAYFA GEÇİŞ
+function openPage(p){
+ if(loginBar.style.display!=="none") return alert("Giriş yapılmadı");
+ document.querySelectorAll('.page,#home').forEach(x=>x.style.display="none");
+ document.getElementById(p).style.display="block";
+}
+
+// TERMINAL
+cmd.addEventListener("keydown",e=>{if(e.key=="Enter"){terminal.innerHTML+="\n> "+cmd.value;terminal.scrollTop=1e9;cmd.value=""}});
+
+// LOG
+setInterval(()=>{logBox.textContent+="\n[+] Paket: "+(Math.random()*900|0);logBox.scrollTop=1e9},850);
+
+// MAP
+let m=mapCanvas.getContext("2d");setInterval(()=>{m.fillStyle="#0ff";m.fillRect(Math.random()*600,Math.random()*350,4,4)},500);
+
+// GLOBAL
+let g=worldMap.getContext("2d");setInterval(()=>{let x1=Math.random()*640,y1=Math.random()*400,x2=Math.random()*640,y2=Math.random()*400;g.strokeStyle="#00ffee";g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();globalLog.textContent+="\n► "+x1+"→"+x2;globalLog.scrollTop=1e9},1000);
+
+// IP TARAYICI
+ip.addEventListener("keydown",e=>{if(e.key=="Enter"){scanOut.textContent="[SCAN] "+ip.value+"\n22/tcp ✓\n80/tcp ✓\n443/tcp ✓\n3389/tcp ✗"}});
+
+// AI
+setInterval(()=>aiBox.textContent+="\n🧠 Sistem stabil",1300);
+
+// MATRIX
+let c=document.getElementById("matrix"),ctx=c.getContext("2d");
+c.width=innerWidth;c.height=innerHeight;let drop=[],txt="01".split("");
+for(let i=0;i<260;i++) drop[i]=1;
+setInterval(()=>{ctx.fillStyle="rgba(0,0,0,.08)";ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="#0ff";
+drop.forEach((y,i)=>{ctx.fillText(txt[Math.random()*2|0],i*8,y*14);drop[i]=y*14>c.height&&Math.random()>0.96?0:y+1})},25);
+</script>
+</body>
+</html>
